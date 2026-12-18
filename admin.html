@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin - TechNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html"><span>TechNest</span> Admin</a>
+      <a class="btn ghost small cart-btn" href="index.html" style="text-decoration:none">View shop</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="notice" id="notice"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="admin-bar" id="tabs">
+      <button class="tab on" data-tab="products">Products</button>
+      <button class="tab" data-tab="categories">Categories</button>
+      <button class="tab" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="backup">Publish &amp; Backup</button>
+    </div>
+
+    <!-- Products -->
+    <div class="panel" id="tab-products">
+      <div class="toolbar">
+        <input id="pSearch" type="search" placeholder="Search products...">
+        <select id="pCat"></select>
+        <button class="btn" id="addProduct">+ Add product</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+          <tbody id="pRows"></tbody>
+        </table>
+      </div>
+      <p class="muted hidden" id="pEmpty">No products match.</p>
+    </div>
+
+    <!-- Categories -->
+    <div class="panel hidden" id="tab-categories">
+      <div class="toolbar"><button class="btn" id="addCat">+ Add category</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Name</th><th>ID</th><th>Products</th><th></th></tr></thead>
+          <tbody id="cRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="panel hidden" id="tab-settings">
+      <div class="row2">
+        <div><label for="sName">Store name</label><input id="sName"></div>
+        <div><label for="sCur">Currency label</label><input id="sCur" placeholder="Rs"></div>
+      </div>
+      <label for="sTag">Tagline (big text on the home page)</label><input id="sTag">
+      <label for="sWa">WhatsApp number for orders</label>
+      <input id="sWa" placeholder="923001234567 (country code, no + or spaces)" inputmode="numeric">
+      <p class="muted">Customers' orders are sent to this number. Example for Pakistan: 923001234567.</p>
+      <button class="btn" id="saveSettings">Save settings</button>
+    </div>
+
+    <!-- Publish & backup -->
+    <div class="panel hidden" id="tab-backup">
+      <h3 style="margin-top:0">Publish your changes to customers</h3>
+      <p>Changes you make here are saved <b>in this browser only</b>. To show them to every visitor:</p>
+      <ol>
+        <li>Click <b>Download store.js</b>.</li>
+        <li>Replace the file <code>data/store.js</code> in your project folder with it.</li>
+        <li>Commit and push to GitHub. Vercel redeploys automatically.</li>
+      </ol>
+      <div class="toolbar">
+        <button class="btn" id="exportBtn">Download store.js</button>
+        <label class="btn ghost" style="margin:0;cursor:pointer">Import file<input id="importFile" type="file" accept=".js,.json" class="hidden"></label>
+        <button class="btn danger" id="resetBtn">Discard my changes</button>
+      </div>
+      <p class="muted">Import accepts a store.js or a .json file made by this page. "Discard my changes" goes back to the published version.</p>
+    </div>
+  </main>
+
+  <!-- Product form -->
+  <dialog id="pDlg">
+    <form method="dialog" id="pForm">
+      <div class="dlg-head"><h3 id="pTitle">Add product</h3></div>
+      <div class="dlg-body">
+        <label for="fName">Name</label><input id="fName" required maxlength="90">
+        <div class="row2">
+          <div><label for="fCat">Category</label><select id="fCat" required></select></div>
+          <div><label for="fBadge">Badge (optional)</label><input id="fBadge" maxlength="14" placeholder="New, Hot..."></div>
+        </div>
+        <div class="row3">
+          <div><label for="fPrice">Price</label><input id="fPrice" type="number" min="0" step="1" required></div>
+          <div><label for="fOld">Old price (optional)</label><input id="fOld" type="number" min="0" step="1"></div>
+          <div><label for="fStock">Stock</label><input id="fStock" type="number" min="0" step="1" required></div>
+        </div>
+        <div class="row2">
+          <div><label for="fEmoji">Emoji (used when there is no photo)</label><input id="fEmoji" maxlength="4"></div>
+          <div><label for="fRating">Rating (0-5)</label><input id="fRating" type="number" min="0" max="5" step="0.1"></div>
+        </div>
+        <label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="300"></textarea>
+        <label>Photo</label>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <div class="preview" id="fPrev"></div>
+          <div style="flex:1;min-width:200px">
+            <input id="fImgUrl" placeholder="Paste an image link (https://...)">
+            <input id="fImgFile" type="file" accept="image/*" style="margin-top:8px">
+            <button type="button" class="btn ghost small" id="fImgClear" style="margin-top:8px">Remove photo</button>
+          </div>
+        </div>
+        <label class="check"><input id="fFeat" type="checkbox"> Featured (shown first on the home page)</label>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="pCancel">Cancel</button>
+        <button class="btn" id="pSave" value="ok">Save product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Category form -->
+  <dialog id="cDlg" style="width:min(460px,94vw)">
+    <form method="dialog" id="cForm">
+      <div class="dlg-head"><h3 id="cTitle">Add category</h3></div>
+      <div class="dlg-body">
+        <label for="gName">Category name</label><input id="gName" required maxlength="40" placeholder="e.g. Webcams">
+        <label for="gEmoji">Emoji</label><input id="gEmoji" maxlength="4" placeholder="📷">
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="cCancel">Cancel</button>
+        <button class="btn" value="ok">Save category</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data/store.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

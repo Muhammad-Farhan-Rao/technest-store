@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechNest - Smart gadgets at honest prices</title>
+  <meta name="description" content="Earbuds, handsfree, mouse, chargers, power banks, speakers and more.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="promo" id="promo">Order on WhatsApp - cash on delivery available</div>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#top" id="logo"><span>TechNest</span></a>
+      <input class="search" id="search" type="search" placeholder="Search earbuds, mouse, chargers..." aria-label="Search products">
+      <button class="btn ghost cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <b id="cartCount" class="hidden">0</b></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <h1 id="heroTitle">Smart gadgets at honest prices</h1>
+          <p>Earbuds, handsfree, mice, chargers, power banks and more. Pick what you like, send the order on WhatsApp, pay on delivery.</p>
+          <div class="cta">
+            <a class="btn" href="#shop" style="text-decoration:none">Shop now</a>
+            <a class="btn ghost" href="#why" style="text-decoration:none">Why TechNest</a>
+          </div>
+        </div>
+        <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head"><h2>Shop by category</h2></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
+
+    <section id="shop">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="listTitle">All products</h2>
+          <select id="sort" aria-label="Sort products" style="width:auto">
+            <option value="featured">Featured first</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="rating">Top rated</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="empty hidden" id="empty">No products found. Try another search or category.</div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="wrap">
+        <div class="features">
+          <div class="feature"><b>💬 Order on WhatsApp</b><span class="muted">Fill your cart and send the order in one tap.</span></div>
+          <div class="feature"><b>💵 Cash on delivery</b><span class="muted">Pay when your order reaches you.</span></div>
+          <div class="feature"><b>🔁 Easy replacement</b><span class="muted">Wrong or faulty item? Message us.</span></div>
+          <div class="feature"><b>⚡ Fast dispatch</b><span class="muted">Orders are packed the same or next day.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <b id="footName">TechNest</b> - <span id="footTag"></span><br>
+      <span class="muted">Prices are in <span id="footCur"></span>. Product photos and details may vary slightly.</span>
+    </div>
+  </footer>
+
+  <!-- Product details -->
+  <dialog id="pdlg">
+    <div class="dlg-head"><h3>Product details</h3><button class="btn ghost small" id="pclose">Close</button></div>
+    <div class="detail" id="pbody"></div>
+  </dialog>
+
+  <!-- Cart -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Shopping cart">
+    <header><h2>Your cart</h2><button class="btn ghost small" id="closeCart">Close</button></header>
+    <div class="items" id="cartItems"></div>
+    <div class="checkout" id="checkout">
+      <div class="total"><span>Total</span><span id="cartTotal"></span></div>
+      <input id="cName" placeholder="Your name" autocomplete="name">
+      <input id="cPhone" placeholder="Phone number" autocomplete="tel" style="margin-top:8px">
+      <textarea id="cAddr" rows="2" placeholder="Delivery address" style="margin-top:8px" autocomplete="street-address"></textarea>
+      <button class="btn" id="orderBtn" style="width:100%;margin-top:10px">Order on WhatsApp</button>
+      <button class="btn ghost small" id="copyBtn" style="width:100%;margin-top:8px">Copy order text instead</button>
+    </div>
+  </aside>
+
+  <script src="data/store.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/shop.js"></script>
+</body>
+</html>
