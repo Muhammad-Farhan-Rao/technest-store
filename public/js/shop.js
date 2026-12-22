@@ -1,8 +1,8 @@
 // js/shop.js - the customer-facing store page.
-(function () {
+(async function () {
   const $ = id => document.getElementById(id);
   const esc = TN.esc;
-  const data = TN.load();
+  const data = await TN.load();
   const S = data.settings;
   let cat = 'all', query = '', sort = 'featured';
 

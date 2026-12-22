@@ -11,11 +11,23 @@
   <header class="top">
     <div class="wrap">
       <a class="logo" href="index.html"><span>TechNest</span> Admin</a>
-      <a class="btn ghost small cart-btn" href="index.html" style="text-decoration:none">View shop</a>
+      <button class="btn ghost small cart-btn" id="logoutBtn">Sign out</button>
+      <a class="btn ghost small" href="/" style="text-decoration:none">View shop</a>
     </div>
   </header>
 
-  <main class="wrap">
+  <!-- Sign in -->
+  <section class="wrap" id="login" style="max-width:420px;padding-top:60px">
+    <div class="panel">
+      <h2 style="margin-top:0">Admin sign in</h2>
+      <p class="muted" id="loginMsg"></p>
+      <label for="lpass">Password</label>
+      <input id="lpass" type="password" autocomplete="current-password" maxlength="200">
+      <button class="btn" id="loginBtn" style="width:100%;margin-top:14px">Sign in</button>
+    </div>
+  </section>
+
+  <main class="wrap hidden" id="app">
     <div class="notice" id="notice"></div>
     <div class="stats" id="stats"></div>
 
@@ -23,7 +35,7 @@
       <button class="tab on" data-tab="products">Products</button>
       <button class="tab" data-tab="categories">Categories</button>
       <button class="tab" data-tab="settings">Settings</button>
-      <button class="tab" data-tab="backup">Publish &amp; Backup</button>
+      <button class="tab" data-tab="backup">Backup</button>
     </div>
 
     <!-- Products -->
@@ -68,19 +80,14 @@
 
     <!-- Publish & backup -->
     <div class="panel hidden" id="tab-backup">
-      <h3 style="margin-top:0">Publish your changes to customers</h3>
-      <p>Changes you make here are saved <b>in this browser only</b>. To show them to every visitor:</p>
-      <ol>
-        <li>Click <b>Download store.js</b>.</li>
-        <li>Replace the file <code>data/store.js</code> in your project folder with it.</li>
-        <li>Commit and push to GitHub. Vercel redeploys automatically.</li>
-      </ol>
+      <h3 style="margin-top:0">Backup</h3>
+      <p>Changes you save in the admin go live for customers straight away. Use these buttons to keep a copy or restore one.</p>
       <div class="toolbar">
-        <button class="btn" id="exportBtn">Download store.js</button>
-        <label class="btn ghost" style="margin:0;cursor:pointer">Import file<input id="importFile" type="file" accept=".js,.json" class="hidden"></label>
-        <button class="btn danger" id="resetBtn">Discard my changes</button>
+        <button class="btn" id="exportBtn">Download backup</button>
+        <label class="btn ghost" style="margin:0;cursor:pointer">Restore from file<input id="importFile" type="file" accept=".js,.json" class="hidden"></label>
+        <button class="btn danger" id="resetBtn">Reset to sample products</button>
       </div>
-      <p class="muted">Import accepts a store.js or a .json file made by this page. "Discard my changes" goes back to the published version.</p>
+      <p class="muted">Restore accepts a backup made here. Everything is checked by the server before it is saved.</p>
     </div>
   </main>
 

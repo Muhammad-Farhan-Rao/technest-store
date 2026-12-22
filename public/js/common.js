@@ -1,34 +1,36 @@
 // js/common.js - helpers shared by the shop (index.html) and the admin page.
-// Data model: { settings, categories[], products[] } (see data/store.js).
-// Admin edits are saved in this browser (localStorage). To publish them for
-// everyone, download store.js from the admin page and replace data/store.js.
+// Data model: { settings, categories[], products[] }.
+// Products come from /api/store. If that is not available (for example when
+// you open index.html straight from the disk) the sample data in
+// data/store.js is shown instead.
 (function () {
-  const DATA_KEY = 'technest-data-v1';
   const CART_KEY = 'technest-cart-v1';
   const TN = (window.TN = {});
 
-  // Escape text before putting it into HTML (stops broken markup / injection).
+  // Escape text before putting it into HTML (stops XSS).
   TN.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  TN.published = () => JSON.parse(JSON.stringify(window.TN_DEFAULT));
-  TN.hasLocalChanges = () => localStorage.getItem(DATA_KEY) !== null;
+  // Only these image sources are ever used (same rule as the server).
+  TN.safeUrl = u => {
+    const s = String(u || '');
+    return /^(https:\/\/[^\s"'<>\\]+|images\/[\w./-]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/i.test(s) &&
+      !s.includes('..') ? s : '';
+  };
 
-  TN.load = () => {
+  TN.published = () => JSON.parse(JSON.stringify(window.TN_DEFAULT));
+  TN.isValid = d => !!(d && d.settings && Array.isArray(d.categories) && Array.isArray(d.products));
+
+  TN.load = async () => {
     try {
-      const raw = localStorage.getItem(DATA_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d && d.settings && Array.isArray(d.categories) && Array.isArray(d.products)) return d;
+      const r = await fetch('/api/store');
+      if (r.ok) {
+        const d = await r.json();
+        if (TN.isValid(d)) return d;
       }
-    } catch (e) { /* fall back to the published data */ }
+    } catch (e) { /* use the sample data below */ }
     return TN.published();
   };
-  TN.save = d => {
-    try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); return true; }
-    catch (e) { return false; }                       // storage full
-  };
-  TN.resetLocal = () => localStorage.removeItem(DATA_KEY);
 
   TN.id = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   TN.slug = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -41,18 +43,21 @@
     for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) % 360;
     return h;
   };
-  // Product picture: uploaded/linked image if there is one, else the emoji.
+  // Product picture: image if there is a safe one, else the emoji.
   TN.picture = (p, d) => {
     const c = TN.cat(d, p.category);
-    const inner = p.image
-      ? `<img src="${TN.esc(p.image)}" alt="${TN.esc(p.name)}" loading="lazy">`
+    const img = TN.safeUrl(p.image);
+    const inner = img
+      ? `<img src="${TN.esc(img)}" alt="${TN.esc(p.name)}" loading="lazy">`
       : `<span class="emoji">${TN.esc(p.emoji || (c && c.emoji) || '📦')}</span>`;
     return `<div class="pic" style="--h:${TN.hue(p.category)}">${inner}</div>`;
   };
 
+  // The cart lives only in the visitor's own browser.
+  let memoryCart = [];
   TN.cart = {
-    get() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } },
-    set(items) { localStorage.setItem(CART_KEY, JSON.stringify(items)); }
+    get() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return memoryCart; } },
+    set(items) { memoryCart = items; try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { /* private mode */ } }
   };
 
   TN.toast = msg => {
@@ -61,6 +66,6 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(TN._t);
-    TN._t = setTimeout(() => t.classList.remove('show'), 2200);
+    TN._t = setTimeout(() => t.classList.remove('show'), 2600);
   };
 })();
