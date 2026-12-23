@@ -1,57 +1,116 @@
-# TechNest - small electronics store
+# TechNest Store
 
-A fast online store for earbuds, handsfree, mice, chargers, power banks, speakers,
-smart watches and accessories. Plain HTML, CSS and JavaScript. No build step, no
-framework, no database.
+A responsive electronics storefront built with HTML, CSS, and JavaScript, with a server-side admin API for managing the live catalog.
 
-- **Shop:** `index.html` - search, categories, sorting, product details, cart.
-  Customers send their order to your **WhatsApp** (cash on delivery).
-- **Admin:** `admin.html` (on Vercel: `/admin`) - add, edit and delete products and
-  categories, change store name, tagline and WhatsApp number.
+**Live demo:** [technest-store-phi.vercel.app](https://technest-store-phi.vercel.app)
 
-## Run it on your laptop
-Double-click `index.html`, or run a small server from this folder:
+## Store experience
 
-    python -m http.server 8000
+- Browse product cards and product details.
+- Search products, filter by category, and sort the catalog.
+- Add available products to a cart.
+- Send the order details through WhatsApp.
+- Use the cart stored in the visitor's browser.
 
-then open http://localhost:8000
+## Admin and data architecture
 
-## Set your WhatsApp number
-Open `admin.html` -> **Settings** -> enter the number with country code and no `+`
-(example: `923001234567`) -> Save.
+The current implementation is more than a static browser-only demo:
 
-## How the admin works (important)
-There is no server or database, so the admin page saves your changes **in your own
-browser**. Customers do not see them until you publish:
+- The admin page supports product, category, and store-setting management.
+- Admin sign-in is handled by `/api/login`; sessions use an HttpOnly cookie.
+- Password verification uses Node.js crypto (scrypt), and requests to change the store are checked by the server.
+- `/api/store` validates and sanitizes the submitted catalog before saving it.
+- Live catalog data is stored in Vercel Blob through the server-side `@vercel/blob` package.
+- The browser cart remains local to each visitor; the project does not provide a separate order-management database or payment gateway. Orders are sent to the configured WhatsApp number.
 
-1. Open `admin.html`, make your changes.
-2. Go to **Publish & Backup** -> **Download store.js**.
-3. Replace `data/store.js` in this project with the downloaded file.
-4. Commit and push to GitHub. Vercel redeploys within a minute.
+## Technology
 
-Anyone can open `/admin`, but what they change affects only their own browser.
-That is safe, and it also means the admin has no password. If you later want
-live editing from any device and real login, add a backend (Vercel + a database
-such as Supabase).
+- HTML5, CSS3, vanilla JavaScript
+- Node.js serverless API routes (Vercel)
+- Vercel Blob
+- Vercel deployment
 
-## Photos
-In the product form you can paste an image link or upload a photo (it is shrunk and
-stored inside `store.js`). For many products it is better to put photos in an
-`images/` folder and use links like `images/earbuds.jpg`.
+## Deployment configuration
 
-## Deploy to Vercel
-1. Push this folder to GitHub.
-2. On vercel.com choose **Add New -> Project**, pick the repository.
-3. Framework preset: **Other**. Leave build command and output directory empty. Deploy.
+The API requires these environment variables in the Vercel project:
+
+| Variable | Purpose |
+|---|---|
+| `BLOB_READ_WRITE_TOKEN` | Server-side access to the Vercel Blob store |
+| `ADMIN_PASSWORD_HASH` | Scrypt password hash used for admin login |
+| `SESSION_SECRET` | Secret used to sign admin sessions (at least 32 characters) |
+
+### Set up the admin credentials
+
+Use Node.js 20 or newer.
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Generate credentials locally:
+
+   ```bash
+   npm run hash-password
+   ```
+
+3. Follow the prompts to enter and confirm a password of at least 12 characters. The script prints `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`.
+4. Add those two values to the Vercel project's Environment Variables.
+5. Create/link a Vercel Blob store and add its `BLOB_READ_WRITE_TOKEN` to the same project.
+6. Redeploy after setting the environment variables.
+
+**Security:** Do not commit passwords, generated hashes, session secrets, or Blob tokens. Keep them in the deployment environment. The password-generation command is designed to run locally.
+
+## Local development
+
+The project uses Vercel serverless functions, so opening `index.html` directly or serving the folder with Python's static server will not exercise the live admin API.
+
+1. Install Node.js 20 or newer.
+2. Install packages with `npm install`.
+3. Link the project to Vercel and configure the required environment variables.
+4. Run the Vercel development server:
+
+   ```bash
+   npx vercel dev
+   ```
+
+The shop interface can also be inspected as static files, but catalog persistence and admin actions require the API and Blob configuration.
 
 ## Project structure
-    index.html        shop page
-    admin.html        admin page
-    css/style.css     styles (light and dark mode)
-    js/common.js      shared helpers (data, cart, escaping)
-    js/shop.js        shop logic
-    js/admin.js       admin logic
-    data/store.js     products, categories, settings
-    vercel.json       clean URLs (/admin)
 
-The sample products and prices are placeholders. Replace them with your real stock.
+```text
+api/
+  _lib/
+    auth.js
+    http.js
+    limit.js
+    storage.js
+    validate.js
+  login.js
+  logout.js
+  session.js
+  store.js
+public/
+  index.html
+  admin.html
+  css/
+  data/
+  js/
+scripts/
+  hash-password.mjs
+package.json
+vercel.json
+```
+
+## Future improvements
+
+- Add automated tests for admin authentication, store validation, and persistence.
+- Add a documented backup/restore procedure for the live catalog.
+- Add a dedicated order workflow only if order tracking is required beyond WhatsApp handoff.
+- Add monitoring and deployment checks for the serverless API.
+
+## Author
+
+**Muhammad Farhan**
