@@ -36,6 +36,8 @@
   TN.slug = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   TN.money = (n, d) => d.settings.currency + ' ' + Number(n || 0).toLocaleString('en-US');
   TN.cat = (d, id) => d.categories.find(c => c.id === id);
+  // Link to a product's own page (the name part is only for people and search engines).
+  TN.productUrl = p => ('/p/' + p.id + '-' + TN.slug(p.name).slice(0, 60)).replace(/-$/, '');
 
   // Same category always gets the same colour for the product tile.
   TN.hue = str => {

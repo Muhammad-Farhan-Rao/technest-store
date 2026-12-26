@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin - TechNest</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/extra.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="logo" href="index.html"><span>TechNest</span> Admin</a>
-      <button class="btn ghost small cart-btn" id="logoutBtn">Sign out</button>
+      <a class="logo" href="/"><span>TechNest</span> Admin</a>
+      <button class="btn ghost small cart-btn hidden" id="logoutBtn">Sign out</button>
       <a class="btn ghost small" href="/" style="text-decoration:none">View shop</a>
     </div>
   </header>
@@ -20,9 +22,13 @@
   <section class="wrap" id="login" style="max-width:420px;padding-top:60px">
     <div class="panel">
       <h2 style="margin-top:0">Admin sign in</h2>
-      <p class="muted" id="loginMsg"></p>
+      <p class="muted" id="loginMsg" role="status"></p>
       <label for="lpass">Password</label>
       <input id="lpass" type="password" autocomplete="current-password" maxlength="200">
+      <div id="codeBox" class="hidden">
+        <label for="lcode">6-digit code from your authenticator app</label>
+        <input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7">
+      </div>
       <button class="btn" id="loginBtn" style="width:100%;margin-top:14px">Sign in</button>
     </div>
   </section>
@@ -33,16 +39,18 @@
 
     <div class="admin-bar" id="tabs">
       <button class="tab on" data-tab="products">Products</button>
+      <button class="tab" data-tab="orders">Orders <span id="newCount"></span></button>
       <button class="tab" data-tab="categories">Categories</button>
       <button class="tab" data-tab="settings">Settings</button>
-      <button class="tab" data-tab="backup">Backup</button>
+      <button class="tab" data-tab="activity">Activity</button>
+      <button class="tab" data-tab="backup">Backup &amp; import</button>
     </div>
 
     <!-- Products -->
     <div class="panel" id="tab-products">
       <div class="toolbar">
-        <input id="pSearch" type="search" placeholder="Search products...">
-        <select id="pCat"></select>
+        <input id="pSearch" type="search" placeholder="Search products..." aria-label="Search products">
+        <select id="pCat" aria-label="Filter by category"></select>
         <button class="btn" id="addProduct">+ Add product</button>
       </div>
       <div class="table-wrap">
@@ -52,6 +60,24 @@
         </table>
       </div>
       <p class="muted hidden" id="pEmpty">No products match.</p>
+    </div>
+
+    <!-- Orders -->
+    <div class="panel hidden" id="tab-orders">
+      <div class="toolbar">
+        <select id="oFilter" aria-label="Filter orders">
+          <option value="all">All orders</option><option value="new">New</option><option value="confirmed">Confirmed</option>
+          <option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn ghost" id="oRefresh">Refresh</button>
+      </div>
+      <p class="muted" id="oMsg"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody id="oRows"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Categories -->
@@ -69,25 +95,43 @@
     <div class="panel hidden" id="tab-settings">
       <div class="row2">
         <div><label for="sName">Store name</label><input id="sName"></div>
-        <div><label for="sCur">Currency label</label><input id="sCur" placeholder="Rs"></div>
+        <div><label for="sCur">Currency label (shown to customers)</label><input id="sCur" placeholder="Rs"></div>
       </div>
       <label for="sTag">Tagline (big text on the home page)</label><input id="sTag">
       <label for="sWa">WhatsApp number for orders</label>
       <input id="sWa" placeholder="923001234567 (country code, no + or spaces)" inputmode="numeric">
-      <p class="muted">Customers' orders are sent to this number. Example for Pakistan: 923001234567.</p>
+      <div class="row3">
+        <div><label for="sFee">Delivery fee</label><input id="sFee" type="number" min="0" step="1"></div>
+        <div><label for="sFree">Free delivery over (0 = never)</label><input id="sFree" type="number" min="0" step="1"></div>
+        <div><label for="sCode">Currency code (for Google)</label><input id="sCode" maxlength="3" placeholder="PKR"></div>
+      </div>
+      <p class="muted">Orders are sent to the WhatsApp number. Example for Pakistan: 923001234567.</p>
       <button class="btn" id="saveSettings">Save settings</button>
     </div>
 
-    <!-- Publish & backup -->
+    <!-- Activity -->
+    <div class="panel hidden" id="tab-activity">
+      <p class="muted" id="aMsg">Recent admin actions (newest first).</p>
+      <div class="table-wrap">
+        <table><thead><tr><th>When</th><th>Action</th><th>Detail</th></tr></thead><tbody id="aRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Backup & import -->
     <div class="panel hidden" id="tab-backup">
       <h3 style="margin-top:0">Backup</h3>
-      <p>Changes you save in the admin go live for customers straight away. Use these buttons to keep a copy or restore one.</p>
+      <p>Changes you save in the admin go live for customers within about a minute.</p>
       <div class="toolbar">
         <button class="btn" id="exportBtn">Download backup</button>
         <label class="btn ghost" style="margin:0;cursor:pointer">Restore from file<input id="importFile" type="file" accept=".js,.json" class="hidden"></label>
         <button class="btn danger" id="resetBtn">Reset to sample products</button>
       </div>
-      <p class="muted">Restore accepts a backup made here. Everything is checked by the server before it is saved.</p>
+      <h3>Import many products from a spreadsheet (CSV)</h3>
+      <p class="muted">First row must be headers. Columns: <code>name, category, price, oldPrice, stock, description, image, emoji, badge</code>. Only <code>name</code>, <code>category</code> and <code>price</code> are required. A new category name is created automatically. Up to 200 rows.</p>
+      <div class="toolbar">
+        <label class="btn ghost" style="margin:0;cursor:pointer">Choose CSV file<input id="csvFile" type="file" accept=".csv,text/csv" class="hidden"></label>
+        <button class="btn ghost" id="csvSample">Download sample CSV</button>
+      </div>
     </div>
   </main>
 
@@ -106,17 +150,15 @@
           <div><label for="fOld">Old price (optional)</label><input id="fOld" type="number" min="0" step="1"></div>
           <div><label for="fStock">Stock</label><input id="fStock" type="number" min="0" step="1" required></div>
         </div>
-        <div class="row2">
-          <div><label for="fEmoji">Emoji (used when there is no photo)</label><input id="fEmoji" maxlength="4"></div>
-          <div><label for="fRating">Rating (0-5)</label><input id="fRating" type="number" min="0" max="5" step="0.1"></div>
-        </div>
+        <label for="fEmoji">Emoji (used when there is no photo)</label><input id="fEmoji" maxlength="4">
         <label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="300"></textarea>
         <label>Photo</label>
         <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <div class="preview" id="fPrev"></div>
           <div style="flex:1;min-width:200px">
-            <input id="fImgUrl" placeholder="Paste an image link (https://...)">
-            <input id="fImgFile" type="file" accept="image/*" style="margin-top:8px">
+            <input id="fImgUrl" placeholder="Paste an image link (https://...)" aria-label="Image link">
+            <input id="fImgFile" type="file" accept="image/jpeg,image/png,image/webp" style="margin-top:8px" aria-label="Upload a photo">
+            <p class="mini" id="fImgMsg" style="margin:6px 0 0" role="status"></p>
             <button type="button" class="btn ghost small" id="fImgClear" style="margin-top:8px">Remove photo</button>
           </div>
         </div>
@@ -142,6 +184,12 @@
         <button class="btn" value="ok">Save category</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Order details -->
+  <dialog id="oDlg">
+    <div class="dlg-head"><h3 id="oTitle">Order</h3><button class="btn ghost small" id="oClose">Close</button></div>
+    <div class="dlg-body" id="oBody"></div>
   </dialog>
 
   <script src="data/store.js"></script>

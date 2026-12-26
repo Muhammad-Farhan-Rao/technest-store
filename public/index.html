@@ -4,17 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TechNest - Smart gadgets at honest prices</title>
-  <meta name="description" content="Earbuds, handsfree, mouse, chargers, power banks, speakers and more.">
+  <meta name="description" content="Earbuds, handsfree, mouse, chargers, power banks, speakers and smart watches. Order on WhatsApp, pay on delivery.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TechNest - Smart gadgets at honest prices">
+  <meta property="og:description" content="Earbuds, handsfree, mouse, chargers, power banks, speakers and smart watches. Order on WhatsApp, pay on delivery.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/extra.css">
 </head>
 <body>
-  <div class="promo" id="promo">Order on WhatsApp - cash on delivery available</div>
+  <a class="skip" href="#shop">Skip to products</a>
+  <div class="promo" id="promo">Order on WhatsApp - cash on delivery</div>
 
   <header class="top">
     <div class="wrap">
-      <a class="logo" href="#top" id="logo"><span>TechNest</span></a>
+      <a class="logo" href="/" id="logo"><span>TechNest</span></a>
       <input class="search" id="search" type="search" placeholder="Search earbuds, mouse, chargers..." aria-label="Search products">
-      <button class="btn ghost cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <b id="cartCount" class="hidden">0</b></button>
+      <button class="btn ghost cart-btn" id="openCart" aria-label="Open cart">🛒 Cart <b id="cartCount" class="hidden" aria-live="polite">0</b></button>
     </div>
   </header>
 
@@ -36,7 +42,7 @@
     <section>
       <div class="wrap">
         <div class="sec-head"><h2>Shop by category</h2></div>
-        <div class="chips" id="chips"></div>
+        <div class="chips" id="chips" role="group" aria-label="Categories"></div>
       </div>
     </section>
 
@@ -48,7 +54,6 @@
             <option value="featured">Featured first</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
-            <option value="rating">Top rated</option>
             <option value="name">Name A-Z</option>
           </select>
         </div>
@@ -72,33 +77,44 @@
   <footer>
     <div class="wrap">
       <b id="footName">TechNest</b> - <span id="footTag"></span><br>
+      <a href="/info#delivery">Delivery</a> · <a href="/info#returns">Returns</a> · <a href="/info#privacy">Privacy</a> · <a href="/info#about">About</a> · <a href="/info#contact">Contact</a><br>
       <span class="muted">Prices are in <span id="footCur"></span>. Product photos and details may vary slightly.</span>
     </div>
   </footer>
 
-  <!-- Product details -->
-  <dialog id="pdlg">
-    <div class="dlg-head"><h3>Product details</h3><button class="btn ghost small" id="pclose">Close</button></div>
-    <div class="detail" id="pbody"></div>
-  </dialog>
-
-  <!-- Cart -->
+  <!-- Cart and checkout -->
   <div class="overlay" id="overlay"></div>
-  <aside class="drawer" id="drawer" aria-label="Shopping cart">
-    <header><h2>Your cart</h2><button class="btn ghost small" id="closeCart">Close</button></header>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <header><h2 id="cartTitle">Your cart</h2><button class="btn ghost small" id="closeCart">Close</button></header>
     <div class="items" id="cartItems"></div>
-    <div class="checkout" id="checkout">
+
+    <form class="checkout hidden" id="checkout" novalidate>
+      <div class="sumline"><span>Subtotal</span><span id="cartSub"></span></div>
+      <div class="sumline"><span>Delivery</span><span id="cartDel"></span></div>
       <div class="total"><span>Total</span><span id="cartTotal"></span></div>
-      <input id="cName" placeholder="Your name" autocomplete="name">
-      <input id="cPhone" placeholder="Phone number" autocomplete="tel" style="margin-top:8px">
-      <textarea id="cAddr" rows="2" placeholder="Delivery address" style="margin-top:8px" autocomplete="street-address"></textarea>
-      <button class="btn" id="orderBtn" style="width:100%;margin-top:10px">Order on WhatsApp</button>
-      <button class="btn ghost small" id="copyBtn" style="width:100%;margin-top:8px">Copy order text instead</button>
+      <label for="cName">Name</label><input id="cName" autocomplete="name" maxlength="60" required>
+      <label for="cPhone">Phone number</label><input id="cPhone" type="tel" autocomplete="tel" maxlength="20" required>
+      <label for="cCity">City (optional)</label><input id="cCity" autocomplete="address-level2" maxlength="40">
+      <label for="cAddr">Delivery address</label><textarea id="cAddr" rows="2" autocomplete="street-address" maxlength="200" required></textarea>
+      <div class="hp" aria-hidden="true"><label for="cWeb">Leave this empty</label><input id="cWeb" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="cErr" role="alert"></p>
+      <button class="btn" id="orderBtn" type="submit" style="width:100%;margin-top:6px">Place order</button>
+      <p class="mini" style="margin:8px 0 0">After you place the order you will send it to us on WhatsApp. Payment is cash on delivery.</p>
+    </form>
+
+    <div class="done hidden" id="done">
+      <div class="big">✅</div>
+      <h3>Order <span id="doneId"></span> placed</h3>
+      <p class="muted">One last step: send the order to us on WhatsApp so we can confirm it.</p>
+      <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:12px">Send on WhatsApp</a>
+      <button class="btn ghost small" id="copyBtn" style="width:100%;margin-top:8px">Copy order text</button>
+      <button class="btn ghost small" id="againBtn" style="width:100%;margin-top:8px">Continue shopping</button>
     </div>
   </aside>
 
   <script src="data/store.js"></script>
   <script src="js/common.js"></script>
   <script src="js/shop.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

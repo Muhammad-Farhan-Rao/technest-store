@@ -6,10 +6,10 @@
 export class ValidationError extends Error {}
 const bad = message => { throw new ValidationError(message); };
 
-const text = (v, max) =>
+export const text = (v, max) =>
   String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function whole(v, min, max, label) {
+export function whole(v, min, max, label) {
   const n = Number(v);
   if (!Number.isFinite(n)) bad(label + ' must be a number');
   return Math.min(max, Math.max(min, Math.round(n)));
@@ -25,14 +25,20 @@ export function safeImage(v) {
   return bad('Photo must be an https link, an images/ file or an uploaded photo');
 }
 
-export function sanitizeStore(input) {
+// `current` is the data already saved on the server. Stock is changed by
+// customer orders, so when the admin page does not send a stock number we
+// keep the server's number instead of an old one from the browser.
+export function sanitizeStore(input, current) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) bad('Invalid data');
   const s = input.settings || {};
   const settings = {
     storeName: text(s.storeName, 40) || 'My Store',
     tagline: text(s.tagline, 80),
     whatsapp: String(s.whatsapp || '').replace(/\D/g, '').slice(0, 15),
-    currency: text(s.currency, 6) || 'Rs'
+    currency: text(s.currency, 6) || 'Rs',
+    currencyCode: /^[A-Z]{3}$/.test(String(s.currencyCode || '')) ? s.currencyCode : 'PKR',
+    deliveryFee: whole(s.deliveryFee || 0, 0, 100000, 'Delivery fee'),
+    freeDeliveryOver: whole(s.freeDeliveryOver || 0, 0, 10000000, 'Free delivery amount')
   };
 
   if (!Array.isArray(input.categories) || input.categories.length > 40) bad('Too many categories');
@@ -48,6 +54,7 @@ export function sanitizeStore(input) {
   });
 
   if (!Array.isArray(input.products) || input.products.length > 500) bad('Too many products');
+  const oldStock = new Map(((current && current.products) || []).map(p => [p.id, p.stock]));
   const used = new Set();
   const products = input.products.map(p => {
     if (!p || typeof p !== 'object') bad('Invalid product');
@@ -58,11 +65,14 @@ export function sanitizeStore(input) {
     if (!ids.has(p.category)) bad('Product has an unknown category');
     const name = text(p.name, 90);
     if (!name) bad('Product name is required');
+    const stock = p.stock === undefined || p.stock === null
+      ? (oldStock.has(id) ? oldStock.get(id) : 0)
+      : whole(p.stock, 0, 100000, 'Stock');
     return {
       id, name, category: p.category,
       price: whole(p.price, 0, 10000000, 'Price'),
       oldPrice: whole(p.oldPrice || 0, 0, 10000000, 'Old price'),
-      stock: whole(p.stock, 0, 100000, 'Stock'),
+      stock,
       emoji: text(p.emoji, 8),
       image: safeImage(p.image),
       rating: Math.round(Math.min(5, Math.max(0, Number(p.rating) || 0)) * 10) / 10,
@@ -73,6 +83,6 @@ export function sanitizeStore(input) {
   });
 
   const clean = { settings, categories, products };
-  if (JSON.stringify(clean).length > 3500000) bad('Data is too large. Use image links instead of uploads.');
+  if (JSON.stringify(clean).length > 1500000) bad('Data is too large. Use uploaded photos or image links.');
   return clean;
 }

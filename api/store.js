@@ -1,10 +1,11 @@
-// GET  /api/store  -> public: the products, categories and settings
-// PUT  /api/store  -> admin only: validate, then save
+// GET  /api/store  -> public: products, categories, settings (and `rev`)
+// PUT  /api/store  -> admin only: { rev, data }. Checks the login, the data,
+//                     and that nobody else saved in the meantime (rev).
 import { send, allow, isSameOriginJson, clientIp, readBody } from './_lib/http.js';
 import { requireAdmin } from './_lib/auth.js';
 import { limited } from './_lib/limit.js';
 import { sanitizeStore, ValidationError } from './_lib/validate.js';
-import { readStore, writeStore } from './_lib/storage.js';
+import { readStore, updateStore, audit, HttpError } from './_lib/storage.js';
 
 export default async function handler(req, res) {
   if (!allow(req, res, ['GET', 'PUT'])) return;
@@ -23,13 +24,22 @@ export default async function handler(req, res) {
       return send(res, 429, { error: 'Too many requests. Try again in ' + wait + ' seconds.' });
     }
     const body = readBody(req);
-    if (!body) return send(res, 400, { error: 'Invalid JSON' });
-    const clean = sanitizeStore(body);
-    await writeStore(clean);
-    return send(res, 200, clean);
+    if (!body || typeof body.data !== 'object') return send(res, 400, { error: 'Invalid JSON' });
+    const sentRev = Number(body.rev) || 0;
+
+    const saved = await updateStore(current => {
+      if ((current ? current.rev || 0 : 0) !== sentRev)
+        throw new HttpError(409, 'Someone saved changes since you opened this page. Reload and try again.');
+      const next = sanitizeStore(body.data, current);
+      next.rev = sentRev + 1;
+      return next;
+    });
+    await audit('store saved', `${saved.products.length} products, ${saved.categories.length} categories`);
+    return send(res, 200, saved);
   } catch (e) {
     if (e instanceof ValidationError) return send(res, 400, { error: e.message });
-    console.error('store route failed:', e && e.name);      // never log secrets
+    if (e instanceof HttpError) return send(res, e.status, { error: e.message });
+    console.error('store route failed:', e && e.name);
     return send(res, 500, { error: 'Server error' });
   }
 }

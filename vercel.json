@@ -1,6 +1,10 @@
 {
   "cleanUrls": true,
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/p/:slug", "destination": "/api/product?slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

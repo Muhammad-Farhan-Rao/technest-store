@@ -47,4 +47,17 @@ if (password !== await askHidden('Type it again: ')) { console.error('The two pa
 
 console.log('\nADMIN_PASSWORD_HASH=' + await hashPassword(password));
 console.log('SESSION_SECRET=' + randomBytes(48).toString('base64url'));
-console.log('\nAdd both to Vercel (see README). Do not commit them to git.');
+console.log('DATA_KEY=' + randomBytes(48).toString('base64url'));
+
+// Optional 2-step login with an authenticator app (Google Authenticator, Microsoft Authenticator...)
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+const wants2fa = await new Promise(r => rl.question('\nAlso turn on 2-step login with an authenticator app? (y/N) ', a => { rl.close(); r(/^y/i.test(a)); }));
+if (wants2fa) {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const secret = Array.from(randomBytes(20), b => A[b % 32]).join('');
+  console.log('\nADMIN_TOTP_SECRET=' + secret);
+  console.log('In your authenticator app choose "Enter a setup key", account name TechNest, key = the secret above, type = time based.');
+}
+
+console.log('\nAdd these to Vercel as Secret variables (see README). Do not commit them to git.');
+console.log('SESSION_SECRET and DATA_KEY are different on purpose: never reuse one for the other.');
