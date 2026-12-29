@@ -1,0 +1,39 @@
+/* themes.css - the store "templates". The admin picks one in Settings -> Look & feel.
+   Each theme only changes colours. html[data-theme] beats the automatic light/dark rules. */
+:root { --btn2: #0e7490; }                      /* darker end of buttons, so white text stays readable */
+@media (prefers-color-scheme: dark) { :root { --btn2: #0e7490; } }
+
+html[data-theme="aurora"] { /* default: indigo and cyan, follows the visitor's light/dark setting */ }
+
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #070b1a; --card: #0f1630; --ink: #e9edff; --muted: #a3afd6; --line: #1f2a52;
+  --brand: #6d45f0; --brand2: #00e5ff; --btn2: #0b7fa3; --danger: #ff5d7a; --ok: #34d399; --star: #fbbf24;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 40px rgba(0,0,0,.45);
+}
+html[data-theme="sunrise"] {
+  color-scheme: light;
+  --bg: #fff7ed; --card: #ffffff; --ink: #2a1600; --muted: #7a4f2a; --line: #fbd9b4;
+  --brand: #c2410c; --brand2: #ec4899; --btn2: #be185d; --danger: #be123c; --ok: #15803d; --star: #d97706;
+  --shadow: 0 1px 2px rgba(120,53,15,.08), 0 10px 30px rgba(194,65,12,.10);
+}
+html[data-theme="mint"] {
+  color-scheme: light;
+  --bg: #f0fdf8; --card: #ffffff; --ink: #052e22; --muted: #3f6b5c; --line: #c9efe2;
+  --brand: #047857; --brand2: #0ea5e9; --btn2: #0369a1; --danger: #be123c; --ok: #047857; --star: #d97706;
+  --shadow: 0 1px 2px rgba(4,120,87,.08), 0 10px 30px rgba(4,120,87,.10);
+}
+
+/* Dark-looking themes need these two pieces of the base design adjusted */
+html[data-theme="midnight"] .hero-art div { background: hsl(var(--h) 35% 22%); }
+html[data-theme="midnight"] .pic { background: linear-gradient(135deg, hsl(var(--h) 35% 22%), hsl(calc(var(--h) + 40) 35% 16%)); }
+html[data-theme="sunrise"] .hero-art div, html[data-theme="mint"] .hero-art div { background: hsl(var(--h) 80% 92%); }
+html[data-theme="sunrise"] .pic, html[data-theme="mint"] .pic { background: linear-gradient(135deg, hsl(var(--h) 85% 92%), hsl(calc(var(--h) + 40) 85% 86%)); }
+
+/* Buttons: brand colour to a darker partner, so white text passes contrast checks */
+.btn { background: linear-gradient(135deg, var(--brand), var(--btn2)); }
+.btn.ghost { background: transparent; }
+.btn.danger { background: var(--danger); }
+.promo { background: linear-gradient(90deg, var(--brand), var(--btn2)); }
+.tab.on { background: var(--brand); }
+.logo span { background: linear-gradient(135deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }

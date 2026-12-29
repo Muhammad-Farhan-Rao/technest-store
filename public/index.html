@@ -9,8 +9,11 @@
   <meta property="og:title" content="TechNest - Smart gadgets at honest prices">
   <meta property="og:description" content="Earbuds, handsfree, mouse, chargers, power banks, speakers and smart watches. Order on WhatsApp, pay on delivery.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-boot.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/extra.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/fx.css">
 </head>
 <body>
   <a class="skip" href="#shop">Skip to products</a>
@@ -35,7 +38,11 @@
             <a class="btn ghost" href="#why" style="text-decoration:none">Why TechNest</a>
           </div>
         </div>
-        <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="orbit o1"></div><div class="orbit o2"></div>
+          <span class="spark"></span><span class="spark"></span><span class="spark"></span><span class="spark"></span>
+          <div class="stage" id="stage"></div>
+        </div>
       </div>
     </div>
 
@@ -43,6 +50,21 @@
       <div class="wrap">
         <div class="sec-head"><h2>Shop by category</h2></div>
         <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+      </div>
+    </section>
+
+    <section id="trending" class="hidden">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Trending now</h2>
+          <div class="ring-ctl">
+            <button class="btn ghost small" id="ringPrev" aria-label="Previous product">&#8249;</button>
+            <button class="btn ghost small" id="ringNext" aria-label="Next product">&#8250;</button>
+          </div>
+        </div>
+        <div class="ring-wrap" id="ringWrap" role="region" aria-label="Trending products">
+          <div class="ring" id="ring"></div>
+        </div>
       </div>
     </section>
 
@@ -114,6 +136,7 @@
 
   <script src="data/store.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/shop.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>

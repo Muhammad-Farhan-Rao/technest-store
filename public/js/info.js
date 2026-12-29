@@ -2,6 +2,7 @@
 (async function () {
   const data = await TN.load();
   const S = data.settings;
+  TN.applyTheme(S);
   document.querySelectorAll('.storeName').forEach(el => { el.textContent = S.storeName; });
   document.getElementById('logo').innerHTML = '<span>' + TN.esc(S.storeName) + '</span>';
   const number = String(S.whatsapp || '').replace(/\D/g, '');

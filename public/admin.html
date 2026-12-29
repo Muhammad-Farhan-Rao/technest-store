@@ -6,8 +6,11 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin - TechNest</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-boot.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/extra.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
   <header class="top">
@@ -33,21 +36,26 @@
     </div>
   </section>
 
-  <main class="wrap hidden" id="app">
-    <div class="notice" id="notice"></div>
-    <div class="stats" id="stats"></div>
+  <main class="wrap adm hidden" id="app">
+    <nav class="side" id="tabs" aria-label="Admin sections">
+      <button class="tab on" data-tab="dashboard"><span class="ic" aria-hidden="true">📊</span>Dashboard</button>
+      <button class="tab" data-tab="products"><span class="ic" aria-hidden="true">📦</span>Products</button>
+      <button class="tab" data-tab="orders"><span class="ic" aria-hidden="true">🧾</span>Orders <span id="newCount"></span></button>
+      <button class="tab" data-tab="categories"><span class="ic" aria-hidden="true">🏷️</span>Categories</button>
+      <button class="tab" data-tab="settings"><span class="ic" aria-hidden="true">🎨</span>Settings</button>
+      <button class="tab" data-tab="activity"><span class="ic" aria-hidden="true">🕘</span>Activity</button>
+      <button class="tab" data-tab="backup"><span class="ic" aria-hidden="true">💾</span>Backup &amp; import</button>
+    </nav>
 
-    <div class="admin-bar" id="tabs">
-      <button class="tab on" data-tab="products">Products</button>
-      <button class="tab" data-tab="orders">Orders <span id="newCount"></span></button>
-      <button class="tab" data-tab="categories">Categories</button>
-      <button class="tab" data-tab="settings">Settings</button>
-      <button class="tab" data-tab="activity">Activity</button>
-      <button class="tab" data-tab="backup">Backup &amp; import</button>
-    </div>
+    <div class="main">
+    <div class="notice" id="notice"></div>
+    <div class="stats hidden" id="stats"></div>
+
+    <!-- Dashboard -->
+    <div id="tab-dashboard"><div id="dashBody"></div></div>
 
     <!-- Products -->
-    <div class="panel" id="tab-products">
+    <div class="panel hidden" id="tab-products">
       <div class="toolbar">
         <input id="pSearch" type="search" placeholder="Search products..." aria-label="Search products">
         <select id="pCat" aria-label="Filter by category"></select>
@@ -106,6 +114,16 @@
         <div><label for="sCode">Currency code (for Google)</label><input id="sCode" maxlength="3" placeholder="PKR"></div>
       </div>
       <p class="muted">Orders are sent to the WhatsApp number. Example for Pakistan: 923001234567.</p>
+
+      <h3>Look &amp; feel</h3>
+      <p class="muted" style="margin-top:0">Pick a template. The shop and this admin switch colours straight away; click Save to publish it.</p>
+      <div class="themes" id="themePick" role="radiogroup" aria-label="Store template"></div>
+      <div class="row2">
+        <div><label for="sHero">Home page style</label>
+          <select id="sHero"><option value="split">Split: text and 3D scene</option><option value="center">Centered headline</option></select></div>
+        <div><label for="sPromo">Top banner text (empty hides it)</label><input id="sPromo" maxlength="80"></div>
+      </div>
+      <p></p>
       <button class="btn" id="saveSettings">Save settings</button>
     </div>
 
@@ -132,6 +150,7 @@
         <label class="btn ghost" style="margin:0;cursor:pointer">Choose CSV file<input id="csvFile" type="file" accept=".csv,text/csv" class="hidden"></label>
         <button class="btn ghost" id="csvSample">Download sample CSV</button>
       </div>
+    </div>
     </div>
   </main>
 
@@ -194,6 +213,7 @@
 
   <script src="data/store.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/dash.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

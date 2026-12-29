@@ -6,6 +6,9 @@
 export class ValidationError extends Error {}
 const bad = message => { throw new ValidationError(message); };
 
+export const THEMES = ['aurora', 'midnight', 'sunrise', 'mint'];
+export const HERO_STYLES = ['split', 'center'];
+
 export const text = (v, max) =>
   String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -38,7 +41,10 @@ export function sanitizeStore(input, current) {
     currency: text(s.currency, 6) || 'Rs',
     currencyCode: /^[A-Z]{3}$/.test(String(s.currencyCode || '')) ? s.currencyCode : 'PKR',
     deliveryFee: whole(s.deliveryFee || 0, 0, 100000, 'Delivery fee'),
-    freeDeliveryOver: whole(s.freeDeliveryOver || 0, 0, 10000000, 'Free delivery amount')
+    freeDeliveryOver: whole(s.freeDeliveryOver || 0, 0, 10000000, 'Free delivery amount'),
+    theme: THEMES.includes(s.theme) ? s.theme : 'aurora',
+    heroStyle: HERO_STYLES.includes(s.heroStyle) ? s.heroStyle : 'split',
+    promo: s.promo === undefined ? 'Order on WhatsApp - cash on delivery' : text(s.promo, 80)
   };
 
   if (!Array.isArray(input.categories) || input.categories.length > 40) bad('Too many categories');

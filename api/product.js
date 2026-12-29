@@ -12,12 +12,12 @@ function page(res, status, html, cache) {
   res.end(html);
 }
 
-const head = (title, extra = '') => `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+const head = (title, extra = '', theme = 'aurora') => `<!DOCTYPE html>
+<html lang="en" data-theme="${esc(theme)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/extra.css">${extra}</head>`;
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/extra.css"><link rel="stylesheet" href="/css/themes.css"><link rel="stylesheet" href="/css/fx.css">${extra}</head>`;
 
 export default async function handler(req, res) {
   if (!allow(req, res, ['GET'])) return;
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 
     const related = store.products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
-    const html = head(`${p.name} - ${s.storeName}`, meta) + `<body>
+    const html = head(`${p.name} - ${s.storeName}`, meta, s.theme) + `<body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><span>${esc(s.storeName)}</span></a>
@@ -84,7 +84,7 @@ export default async function handler(req, res) {
 </main>
 <footer><div class="wrap"><b>${esc(s.storeName)}</b> - ${esc(s.tagline)}<br>
   <a href="/info#delivery">Delivery</a> · <a href="/info#returns">Returns</a> · <a href="/info#privacy">Privacy</a> · <a href="/info#contact">Contact</a></div></footer>
-<script src="/js/common.js"></script><script src="/js/product.js"></script>
+<script src="/js/common.js"></script><script src="/js/fx.js"></script><script src="/js/product.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body></html>`;
     return page(res, 200, html, 'public, s-maxage=60, stale-while-revalidate=300');

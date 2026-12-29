@@ -1,0 +1,94 @@
+/* fx.css - 3D scene, rotating product ring, tilt cards, scroll reveal.
+   Pure CSS 3D (no libraries). Everything calms down for visitors who ask for reduced motion. */
+
+/* ---------- Hero: animated colour mesh + 3D scene ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -20%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(40% 40% at 18% 30%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 70%),
+    radial-gradient(35% 35% at 82% 18%, color-mix(in srgb, var(--brand2) 28%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 62% 92%, color-mix(in srgb, #ec4899 20%, transparent), transparent 70%);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(3%, 2%, 0) scale(1.07); } }
+.hero .wrap { position: relative; z-index: 1; }
+.hero h1 .grad { background: linear-gradient(135deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.scene { position: relative; height: 400px; perspective: 1100px; display: grid; place-items: center; touch-action: pan-y; }
+.stage {
+  position: relative; width: 250px; height: 250px; transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 14deg)) rotateY(var(--ry, -22deg));
+  transition: transform .25s ease-out; animation: float 6s ease-in-out infinite;
+}
+@keyframes float { 50% { translate: 0 -16px; } }
+.slab {
+  position: absolute; inset: 0; border-radius: 34px; display: grid; place-items: center; font-size: 92px;
+  background: linear-gradient(135deg, hsl(var(--h) 85% 93%), hsl(calc(var(--h) + 40) 85% 82%));
+  border: 1px solid rgba(255,255,255,.7); box-shadow: 0 30px 60px rgba(15,23,42,.28), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="midnight"] .slab { background: linear-gradient(135deg, hsl(var(--h) 45% 26%), hsl(calc(var(--h) + 40) 45% 16%)); border-color: rgba(255,255,255,.12); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) .slab, html[data-theme="aurora"] .slab { background: linear-gradient(135deg, hsl(var(--h) 45% 26%), hsl(calc(var(--h) + 40) 45% 16%)); border-color: rgba(255,255,255,.12); } }
+.slab.s1 { transform: translateZ(90px); }
+.slab.s2 { transform: translate3d(-120px, -70px, 10px) scale(.7); }
+.slab.s3 { transform: translate3d(125px, 80px, -50px) scale(.6); }
+.slab.s4 { transform: translate3d(70px, -110px, -90px) scale(.45); font-size: 80px; }
+.orbit { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform-style: preserve-3d; border: 2px dashed color-mix(in srgb, var(--brand) 55%, transparent); }
+.orbit.o1 { width: 420px; height: 420px; margin: -210px 0 0 -210px; transform: rotateX(74deg); animation: spin 18s linear infinite; }
+.orbit.o2 { width: 540px; height: 540px; margin: -270px 0 0 -270px; transform: rotateX(74deg) rotateZ(40deg); border-color: color-mix(in srgb, var(--brand2) 50%, transparent); animation: spin 28s linear infinite reverse; }
+@keyframes spin { to { rotate: 360deg; } }
+.spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--brand2); box-shadow: 0 0 16px var(--brand2); animation: bob 4s ease-in-out infinite; }
+.spark:nth-of-type(1) { left: 12%; top: 22%; } .spark:nth-of-type(2) { right: 14%; top: 30%; animation-delay: -1.2s; background: var(--brand); box-shadow: 0 0 16px var(--brand); }
+.spark:nth-of-type(3) { left: 24%; bottom: 14%; animation-delay: -2.4s; } .spark:nth-of-type(4) { right: 22%; bottom: 10%; animation-delay: -.6s; background: #ec4899; box-shadow: 0 0 16px #ec4899; }
+@keyframes bob { 50% { transform: translateY(-14px) scale(1.25); } }
+
+/* Centered hero style (chosen in the admin) */
+.hero-center .wrap { grid-template-columns: 1fr; text-align: center; }
+.hero-center p { margin-inline: auto; }
+.hero-center .cta { justify-content: center; }
+.hero-center .scene { display: none; }
+.hero-center { padding: 84px 0 56px; }
+
+/* ---------- Trending: a rotating 3D ring of products ---------- */
+.ring-wrap { perspective: 1500px; height: 360px; display: grid; place-items: center; overflow: hidden; }
+.ring { position: relative; width: 210px; height: 270px; transform-style: preserve-3d; transform: translateZ(calc(var(--r, 300px) * -1)) rotateY(var(--a, 0deg)); }
+.ring-item {
+  position: absolute; inset: 0; border-radius: 22px; overflow: hidden; text-decoration: none; color: inherit;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+  transform: rotateY(calc(var(--i) * var(--step))) translateZ(var(--r, 300px)); backface-visibility: hidden;
+  display: flex; flex-direction: column;
+}
+.ring-item .pic { aspect-ratio: auto; flex: 1; border-radius: 0; }
+.ring-item .pic .emoji { font-size: 78px; }
+.ring-item .meta { padding: 10px 12px 12px; }
+.ring-item b { display: block; font-size: 14px; line-height: 1.25; }
+.ring-item span.p { font-weight: 800; }
+.ring-item:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.ring-ctl { display: flex; gap: 8px; }
+
+/* ---------- Tilt cards (JS sets --mx --my and the transform) ---------- */
+.card { transform-style: preserve-3d; will-change: transform; }
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.22), transparent 60%);
+}
+.card.tilting::before { opacity: 1; }
+.card.tilting { transition: transform .08s linear; box-shadow: 0 24px 50px rgba(15,23,42,.22); }
+
+/* ---------- Scroll reveal ---------- */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; transition-delay: calc(var(--d, 0) * 60ms); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Feature cards get a small lift */
+.feature { transition: transform .2s, box-shadow .2s; }
+.feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+
+@media (max-width: 760px) {
+  .scene { height: 300px; transform: scale(.75); }
+  .ring-wrap { height: 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .stage, .orbit, .spark { animation: none !important; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card { transform: none !important; }
+}

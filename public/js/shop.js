@@ -9,14 +9,33 @@
   // ---------- branding from settings ----------
   document.title = S.storeName + ' - ' + S.tagline;
   $('logo').innerHTML = '<span>' + esc(S.storeName) + '</span>';
-  $('heroTitle').textContent = S.tagline;
+  // Last two words of the headline get the gradient
+  const words = S.tagline.split(' ');
+  const cut = Math.max(0, words.length - 2);
+  $('heroTitle').innerHTML = esc(words.slice(0, cut).join(' ')) + (cut ? ' ' : '') + '<span class="grad">' + esc(words.slice(cut).join(' ')) + '</span>';
   $('footName').textContent = S.storeName;
   $('footTag').textContent = S.tagline;
   $('footCur').textContent = S.currency;
 
-  const tiles = data.products.filter(p => p.featured).slice(0, 6);
-  $('heroArt').innerHTML = tiles.map(p =>
-    `<div style="--h:${TN.hue(p.category)}">${esc(p.emoji || '📦')}</div>`).join('');
+  TN.applyTheme(S);
+  if (S.promo) $('promo').textContent = S.promo; else $('promo').classList.add('hidden');
+  if (S.heroStyle === 'center') document.querySelector('.hero').classList.add('hero-center');
+  document.querySelectorAll('.feature, .sec-head').forEach(el => el.setAttribute('data-reveal', ''));
+
+  // 3D hero scene: product emojis on floating slabs
+  const hot = data.products.filter(p => p.featured);
+  $('stage').innerHTML = (hot.length >= 4 ? hot : data.products).slice(0, 4).map((p, i) =>
+    `<div class="slab s${i + 1}" style="--h:${TN.hue(p.category)}">${esc(p.emoji || '📦')}</div>`).join('');
+  if (window.FX) FX.scene($('scene'));
+
+  // Trending ring (needs at least 3 products)
+  const ringProducts = (hot.length >= 3 ? hot : data.products).slice(0, 8);
+  if (window.FX && ringProducts.length >= 3) {
+    $('ring').innerHTML = ringProducts.map(p =>
+      `<a class="ring-item" href="${esc(TN.productUrl(p))}" aria-label="${esc(p.name)}, ${esc(TN.money(p.price, data))}">${TN.picture(p, data)}<div class="meta"><b>${esc(p.name)}</b><span class="p">${TN.money(p.price, data)}</span></div></a>`).join('');
+    if (FX.ring($('ringWrap'), $('ring'), [...$('ring').children], $('ringPrev'), $('ringNext')))
+      $('trending').classList.remove('hidden');
+  }
 
   // ---------- categories ----------
   const wanted = new URLSearchParams(location.search).get('cat');
@@ -65,7 +84,7 @@
     $('grid').innerHTML = list.map(p => {
       const off = discount(p);
       const cn = (TN.cat(data, p.category) || {}).name || '';
-      return `<article class="card">
+      return `<article class="card" data-reveal>
         <div class="pic-wrap" style="position:relative">${TN.picture(p, data)}
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
           ${off ? `<span class="off">-${off}%</span>` : ''}</div>
@@ -78,6 +97,7 @@
         <div class="foot"><button class="btn" data-add="${esc(p.id)}" ${p.stock <= 0 ? 'disabled' : ''} aria-label="Add ${esc(p.name)} to cart">${p.stock <= 0 ? 'Sold out' : 'Add to cart'}</button></div>
       </article>`;
     }).join('');
+    if (window.FX) FX.reveal($('grid'));
   }
   const fixPic = document.createElement('style');
   fixPic.textContent = '.pic-wrap .pic{aspect-ratio:4/3}.pic-wrap .badge,.pic-wrap .off{z-index:1}';

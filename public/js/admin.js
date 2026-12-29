@@ -94,12 +94,13 @@
   $('logoutBtn').addEventListener('click', async () => { await api('/api/logout', 'POST', {}); showLogin('You are signed out.'); });
 
   // ---------- tabs ----------
-  const TABS = ['products', 'orders', 'categories', 'settings', 'activity', 'backup'];
+  const TABS = ['dashboard', 'products', 'orders', 'categories', 'settings', 'activity', 'backup'];
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b));
     TABS.forEach(n => $('tab-' + n).classList.toggle('hidden', n !== b.dataset.tab));
+    if (b.dataset.tab === 'dashboard') renderDash();
     if (b.dataset.tab === 'orders') loadOrders();
     if (b.dataset.tab === 'activity') loadActivity();
   });
@@ -293,6 +294,7 @@
     if (!r.ok) { $('oMsg').textContent = (r.body && r.body.error) || 'Could not load orders'; return; }
     orders = r.body.orders;
     renderOrders();
+    renderDash();
   }
   function renderOrders() {
     const f = $('oFilter').value;
@@ -345,6 +347,31 @@
     $('oDlg').showModal();
   }
 
+  // ---------- dashboard ----------
+  function renderDash() {
+    if (window.TNDash && data) TNDash.render($('dashBody'), { orders: orders, data: data, ready: !!session.ordersReady });
+  }
+
+  // ---------- store templates (themes) ----------
+  const THEME_LIST = [
+    { id: 'aurora', name: 'Aurora', note: 'Indigo and cyan. Follows light or dark.', colors: ['#f5f6fb', '#4f46e5', '#06b6d4'] },
+    { id: 'midnight', name: 'Midnight', note: 'Dark with neon accents.', colors: ['#070b1a', '#6d45f0', '#00e5ff'] },
+    { id: 'sunrise', name: 'Sunrise', note: 'Warm orange and pink.', colors: ['#fff7ed', '#c2410c', '#ec4899'] },
+    { id: 'mint', name: 'Mint', note: 'Fresh green and blue.', colors: ['#f0fdf8', '#047857', '#0ea5e9'] }
+  ];
+  let chosenTheme = 'aurora';
+  function renderThemes() {
+    $('themePick').innerHTML = THEME_LIST.map(t => `<button type="button" class="theme" role="radio" aria-checked="${t.id === chosenTheme}" data-theme-id="${t.id}">
+      <div class="sw">${t.colors.map(c => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(t.name)}</b><small>${esc(t.note)}</small></button>`).join('');
+  }
+  $('themePick').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme-id]');
+    if (!b) return;
+    chosenTheme = b.dataset.themeId;
+    TN.applyTheme({ theme: chosenTheme });            // live preview in this admin
+    renderThemes();
+  });
+
   // ---------- settings ----------
   function fillSettings() {
     const s = data.settings;
@@ -355,6 +382,11 @@
     $('sFee').value = s.deliveryFee || 0;
     $('sFree').value = s.freeDeliveryOver || 0;
     $('sCode').value = s.currencyCode || 'PKR';
+    chosenTheme = s.theme || 'aurora';
+    TN.applyTheme({ theme: chosenTheme });
+    renderThemes();
+    $('sHero').value = s.heroStyle || 'split';
+    $('sPromo').value = s.promo === undefined ? 'Order on WhatsApp - cash on delivery' : s.promo;
   }
   $('saveSettings').addEventListener('click', async () => {
     Object.assign(data.settings, {
@@ -364,7 +396,10 @@
       whatsapp: $('sWa').value.replace(/\D/g, ''),
       deliveryFee: Math.max(0, parseInt($('sFee').value, 10) || 0),
       freeDeliveryOver: Math.max(0, parseInt($('sFree').value, 10) || 0),
-      currencyCode: ($('sCode').value.trim().toUpperCase() || 'PKR')
+      currencyCode: ($('sCode').value.trim().toUpperCase() || 'PKR'),
+      theme: chosenTheme,
+      heroStyle: $('sHero').value,
+      promo: $('sPromo').value.trim()
     });
     await persist('Settings saved');
   });
@@ -475,7 +510,7 @@
     await persist(added + ' products imported');
   });
 
-  function renderAll() { renderTop(); renderProducts(); renderCats(); renderOrders(); }
+  function renderAll() { renderTop(); renderProducts(); renderCats(); renderOrders(); renderDash(); }
 
   // ---------- start ----------
   const s = await api('/api/session');
